@@ -1,0 +1,233 @@
+# Racing-Mario
+var player = createSprite(200, 320, 30, 48);
+player.shapeColor = "blue";
+
+var rival1 = createSprite(120, -60, 30, 48);
+rival1.shapeColor = "red";
+
+var rival2 = createSprite(250, -200, 30, 48);
+rival2.shapeColor = "red";
+
+var rival3 = createSprite(170, -340, 30, 48);
+rival3.shapeColor = "red";
+
+var coin1 = createSprite(200, -120, 18, 18);
+coin1.shapeColor = "yellow";
+
+var coin2 = createSprite(280, -300, 18, 18);
+coin2.shapeColor = "yellow";
+
+var gameState = "title";
+var level = 1;
+var score = 0;
+var passed = 0;
+var roadOffset = 0;
+
+var tree1Y = randomNumber(0, 400);
+var tree2Y = randomNumber(0, 400);
+var tree3Y = randomNumber(0, 400);
+var tree4Y = randomNumber(0, 400);
+var tree5Y = randomNumber(0, 400);
+var tree6Y = randomNumber(0, 400);
+
+function draw() {
+  if (gameState == "racing") {
+    background("forestgreen");
+
+    fill("gray");
+    rect(60, 0, 280, 400);
+
+    fill("white");
+    rect(60, 0, 6, 400);
+    rect(334, 0, 6, 400);
+
+    fill("yellow");
+    rect(153, roadOffset - 40, 5, 40);
+    rect(153, roadOffset + 40, 5, 40);
+    rect(153, roadOffset + 120, 5, 40);
+    rect(153, roadOffset + 200, 5, 40);
+
+    rect(242, roadOffset - 40, 5, 40);
+    rect(242, roadOffset + 40, 5, 40);
+    rect(242, roadOffset + 120, 5, 40);
+    rect(242, roadOffset + 200, 5, 40);
+
+    var speed = 5 + level;
+
+    roadOffset = roadOffset + speed;
+    if (roadOffset > 80) {
+      roadOffset = 0;
+    }
+
+    tree1Y = tree1Y + speed;
+    tree2Y = tree2Y + speed;
+    tree3Y = tree3Y + speed;
+    tree4Y = tree4Y + speed;
+    tree5Y = tree5Y + speed;
+    tree6Y = tree6Y + speed;
+
+    if (tree1Y > 420) tree1Y = -randomNumber(40, 200);
+    if (tree2Y > 420) tree2Y = -randomNumber(40, 200);
+    if (tree3Y > 420) tree3Y = -randomNumber(40, 200);
+    if (tree4Y > 420) tree4Y = -randomNumber(40, 200);
+    if (tree5Y > 420) tree5Y = -randomNumber(40, 200);
+    if (tree6Y > 420) tree6Y = -randomNumber(40, 200);
+
+    drawTree(25, tree1Y);
+    drawTree(375, tree2Y);
+    drawTree(40, tree3Y);
+    drawTree(360, tree4Y);
+    drawTree(20, tree5Y);
+    drawTree(380, tree6Y);
+
+    if (keyDown("left")) player.x = player.x - 5;
+    if (keyDown("right")) player.x = player.x + 5;
+    if (keyDown("up")) player.y = player.y - 3;
+    if (keyDown("down")) player.y = player.y + 3;
+
+    if (player.x < 85) player.x = 85;
+    if (player.x > 315) player.x = 315;
+    if (player.y < 50) player.y = 50;
+    if (player.y > 360) player.y = 360;
+
+    rival1.y = rival1.y + speed;
+    rival2.y = rival2.y + speed;
+    rival3.y = rival3.y + speed;
+
+    if (rival1.y > 430) {
+      rival1.y = -randomNumber(80, 200);
+      rival1.x = randomNumber(95, 305);
+      passed = passed + 1;
+      score = score + 1;
+    }
+
+    if (rival2.y > 430) {
+      rival2.y = -randomNumber(80, 200);
+      rival2.x = randomNumber(95, 305);
+      passed = passed + 1;
+      score = score + 1;
+    }
+
+    if (rival3.y > 430) {
+      rival3.y = -randomNumber(80, 200);
+      rival3.x = randomNumber(95, 305);
+      passed = passed + 1;
+      score = score + 1;
+    }
+
+    coin1.y = coin1.y + speed - 1;
+    coin2.y = coin2.y + speed - 1;
+
+    if (coin1.y > 430) {
+      coin1.y = -randomNumber(80, 220);
+      coin1.x = randomNumber(95, 305);
+    }
+
+    if (coin2.y > 430) {
+      coin2.y = -randomNumber(80, 220);
+      coin2.x = randomNumber(95, 305);
+    }
+
+    if (player.isTouching(rival1) ||
+        player.isTouching(rival2) ||
+        player.isTouching(rival3)) {
+      gameState = "crash";
+    }
+
+    if (player.isTouching(coin1)) {
+      score = score + 10;
+      coin1.y = -randomNumber(100, 250);
+      coin1.x = randomNumber(95, 305);
+    }
+
+    if (player.isTouching(coin2)) {
+      score = score + 10;
+      coin2.y = -randomNumber(100, 250);
+      coin2.x = randomNumber(95, 305);
+    }
+
+    if (passed >= 8) {
+      level = level + 1;
+      gameState = "level";
+    }
+
+    fill("white");
+    textSize(18);
+    text("Level: " + level, 10, 25);
+    text("Score: " + score, 10, 48);
+
+    drawSprites();
+  }
+
+  if (gameState == "title") {
+    background("black");
+    fill("white");
+    textSize(32);
+    text("KART RACING", 75, 145);
+    textSize(18);
+    text("Use the arrow keys to drive", 70, 195);
+    text("Avoid red cars and collect coins", 45, 225);
+    text("Press SPACE to start", 85, 280);
+
+    if (keyWentDown("space")) {
+      startRound();
+    }
+  }
+
+  if (gameState == "level") {
+    background("black");
+    fill("white");
+    textSize(32);
+    text("LEVEL " + level, 125, 175);
+    textSize(18);
+    text("Press SPACE for the next round", 55, 230);
+
+    if (keyWentDown("space")) {
+      startRound();
+    }
+  }
+
+  if (gameState == "crash") {
+    background("black");
+    fill("white");
+    textSize(32);
+    text("CRASH!", 140, 175);
+    textSize(18);
+    text("Press SPACE to try again", 75, 230);
+    text("Level: " + level, 145, 265);
+
+    if (keyWentDown("space")) {
+      startRound();
+    }
+  }
+}
+
+function drawTree(x, y) {
+  fill("brown");
+  rect(x - 4, y, 8, 24);
+  fill("darkgreen");
+  ellipse(x, y, 30, 30);
+}
+
+function startRound() {
+  gameState = "racing";
+  score = 0;
+  passed = 0;
+  player.x = 200;
+  player.y = 320;
+
+  rival1.x = randomNumber(95, 305);
+  rival1.y = -randomNumber(50, 180);
+
+  rival2.x = randomNumber(95, 305);
+  rival2.y = -randomNumber(200, 330);
+
+  rival3.x = randomNumber(95, 305);
+  rival3.y = -randomNumber(350, 480);
+
+  coin1.x = randomNumber(95, 305);
+  coin1.y = -randomNumber(100, 250);
+
+  coin2.x = randomNumber(95, 305);
+  coin2.y = -randomNumber(280, 430);
+}
