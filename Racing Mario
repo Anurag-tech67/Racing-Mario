@@ -1,4 +1,4 @@
-# Racing-Mario
+// Racing-Mario
 var player = createSprite(200, 320, 30, 48);
 player.shapeColor = "blue";
 
@@ -96,21 +96,21 @@ function draw() {
 
     if (rival1.y > 430) {
       rival1.y = -randomNumber(80, 200);
-      rival1.x = randomNumber(95, 305);
+      rival1.x = pickRivalX(rival2.x, rival3.x);
       passed = passed + 1;
       score = score + 1;
     }
 
     if (rival2.y > 430) {
       rival2.y = -randomNumber(80, 200);
-      rival2.x = randomNumber(95, 305);
+      rival2.x = pickRivalX(rival1.x, rival3.x);
       passed = passed + 1;
       score = score + 1;
     }
 
     if (rival3.y > 430) {
       rival3.y = -randomNumber(80, 200);
-      rival3.x = randomNumber(95, 305);
+      rival3.x = pickRivalX(rival1.x, rival2.x);
       passed = passed + 1;
       score = score + 1;
     }
@@ -151,12 +151,12 @@ function draw() {
       gameState = "level";
     }
 
+    drawSprites();
+
     fill("white");
     textSize(18);
     text("Level: " + level, 10, 25);
     text("Score: " + score, 10, 48);
-
-    drawSprites();
   }
 
   if (gameState == "title") {
@@ -170,7 +170,7 @@ function draw() {
     text("Press SPACE to start", 85, 280);
 
     if (keyWentDown("space")) {
-      startRound();
+      startRound(true);
     }
   }
 
@@ -183,7 +183,7 @@ function draw() {
     text("Press SPACE for the next round", 55, 230);
 
     if (keyWentDown("space")) {
-      startRound();
+      startRound(false);
     }
   }
 
@@ -195,9 +195,11 @@ function draw() {
     textSize(18);
     text("Press SPACE to try again", 75, 230);
     text("Level: " + level, 145, 265);
+    text("Score: " + score, 145, 295);
 
     if (keyWentDown("space")) {
-      startRound();
+      level = 1;
+      startRound(true);
     }
   }
 }
@@ -209,20 +211,35 @@ function drawTree(x, y) {
   ellipse(x, y, 30, 30);
 }
 
-function startRound() {
+function pickRivalX(otherA, otherB) {
+  var lanes = [110, 198, 290];
+  var candidate = lanes[randomNumber(0, 2)];
+  if (Math.abs(candidate - otherA) < 45 || Math.abs(candidate - otherB) < 45) {
+    for (var i = 0; i < lanes.length; i++) {
+      if (Math.abs(lanes[i] - otherA) >= 45 && Math.abs(lanes[i] - otherB) >= 45) {
+        return lanes[i];
+      }
+    }
+  }
+  return candidate;
+}
+
+function startRound(resetScore) {
   gameState = "racing";
-  score = 0;
+  if (resetScore) {
+    score = 0;
+  }
   passed = 0;
   player.x = 200;
   player.y = 320;
 
-  rival1.x = randomNumber(95, 305);
+  rival1.x = 110;
   rival1.y = -randomNumber(50, 180);
 
-  rival2.x = randomNumber(95, 305);
+  rival2.x = 198;
   rival2.y = -randomNumber(200, 330);
 
-  rival3.x = randomNumber(95, 305);
+  rival3.x = 290;
   rival3.y = -randomNumber(350, 480);
 
   coin1.x = randomNumber(95, 305);
